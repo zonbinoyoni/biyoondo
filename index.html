@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>zombika biyoondo</title>
+
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="stylesheet" href="home.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      background-color: #000;
+      font-family: "Mountains of Christmas", cursive;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 24px;
+      box-sizing: border-box;
+      background-image: none;
+    }
+
+    .start-screen {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      width: 100%;
+      min-height: calc(100vh - 48px);
+      min-height: calc(100dvh - 48px);
+      gap: 16px;
+      padding-bottom: 10vh;
+      box-sizing: border-box;
+    }
+
+    .start-image {
+      display: block;
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      width: auto;
+      height: auto;
+      max-width: min(90vw, 960px);
+      max-height: 70vh;
+      max-height: 70dvh;
+      object-fit: contain;
+      transform: translate(-50%, -50%);
+      animation: sprite-float 3s ease-in-out infinite;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    @keyframes sprite-float {
+      0%,
+      100% {
+        transform: translate(-50%, -50%);
+      }
+
+      50% {
+        transform: translate(-50%, calc(-50% - 24px));
+      }
+    }
+
+    .text-window {
+      position: relative;
+      z-index: 1;
+      width: min(500px, calc(100vw - 48px));
+      background: #000;
+      color: #fff;
+      border: 1px solid #333;
+      padding: 10px;
+      box-sizing: border-box;
+
+      font-size: 30px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .text-window p {
+      margin: 0 0 10px;
+    }
+
+    .text-window p:last-child {
+      margin-bottom: 0;
+    }
+
+    .text-window a {
+      color: #aaa;
+      text-decoration: underline;
+    }
+
+    .text-window a:hover {
+      color: #fff;
+    }
+
+    .audio-start-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .intro-text {
+      position: absolute;
+      left: 30%;
+      top: 5%;
+
+      color: white;
+      font-size: 20px;
+      z-index: 5;
+    text-shadow:
+      0 0 3px black,
+      0 0 10px black,
+      0 0 20px black;
+    }
+
+
+    .links {
+      position: absolute;
+      left: 30%;
+      top: 30%;
+      color: #800020;
+
+      z-index: 5;
+    }
+
+    a {
+      font-size: 45px;
+      color: #800020;
+      text-decoration: none;
+      text-shadow:
+      0 0 3px red,
+      0 0 8px red,
+      0 0 10px white,
+      0 0 20px white;
+    }
+
+    a:hover {
+      color: white;
+      text-shadow:
+        0 0 5px white,
+        0 0 12px white;
+    }
+
+
+
+  </style>
+</head>
+
+<body>
+  <main class="start-screen">
+    <img
+      class="start-image"
+      src="start%20img.jpeg"
+      alt="Start"
+    >
+
+    <div class="text-window">
+      <p>Hello!</p>
+      <p>Click below to enter the main website.</p>
+      <p><a href="home.html">click here</a></p>
+    </div>
+  </main>
+
+  <button
+    class="audio-start-overlay"
+    id="audioStartOverlay"
+    type="button"
+    aria-label="Click to start audio"
+  ></button>
+
+  <audio
+    id="waitingScreenAudio"
+    src="waiting%20screen.mp3"
+    loop
+    preload="auto"
+  ></audio>
+
+  <script>
+    const waitingScreenAudio = document.getElementById("waitingScreenAudio");
+    const audioStartOverlay = document.getElementById("audioStartOverlay");
+
+    audioStartOverlay.addEventListener("click", async (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+
+      try {
+        await waitingScreenAudio.play();
+        audioStartOverlay.disabled = true;
+        audioStartOverlay.hidden = true;
+      } catch (error) {
+        console.error("Could not play waiting screen audio:", error);
+      }
+    });
+  </script>
+</body>
+</html>
