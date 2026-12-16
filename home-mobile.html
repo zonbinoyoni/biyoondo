@@ -13,12 +13,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&amp;family=UnifrakturMaguntia&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="home-mobile.css?v=mobile-3">
+  <link rel="stylesheet" href="home-mobile.css?v=mobile-5">
 </head>
 
 <body>
   <a class="version-switch" href="home.html?desktop=1">Desktop version</a>
 
+  <!-- Секция 1: текстовая область и декор -->
+  <section class="section-one" aria-label="Секция 1">
   <div class="side-decor">
     <div class="decor-strip">
       <div class="placeholder"></div>
@@ -75,9 +77,6 @@
     <audio id="miniPlayerAudio" preload="metadata"></audio>
     <audio id="miniPlayerIntroAudio" src="player%20start.mp3" preload="auto"></audio>
   </aside>
-
-  <img src="images/biyoondo.png" alt="" class="biyoondo" loading="eager">
-  <!-- <div class="links"></div> -->
 
   <section class="screen-1">
 
@@ -175,8 +174,15 @@
 
   </section>
 
+  <div class="biyoondo-anchor">
+    <img src="images/biyoondo.png" alt="" class="biyoondo" loading="eager">
+  </div>
+  <img src="images/skeleton.png" alt="" class="skeleton" loading="eager">
+  <div class="section-divider" aria-hidden="true"></div>
+  </section>
 
-  <!-- Блинки внизу страницы -->
+  <!-- Секция 2: черный фон и блинки -->
+  <section class="section-two" aria-label="Секция 2">
 
   <div class="bottom-image">
     
@@ -354,8 +360,8 @@
       >
     </a>
 
-    <img src="images/skeleton.png" alt="" class="skeleton" loading="eager">
   </div>
+  </section>
 
   <div class="custom-slider" id="mySlider">
     <img
@@ -376,7 +382,7 @@
 
 
   <!-- <div style="height: 60px; width: 100%;"></div> -->
-  <script src="home.js"></script>
+  <script src="home.js?v=sections-1"></script>
 
 </body>
 </html>

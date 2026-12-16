@@ -209,11 +209,30 @@ function getContentBottom() {
   return rect.bottom + window.scrollY;
 }
 
-function getPageBottom() {
-  const bottom = document.querySelector(".bottom-image");
-  if (!bottom) return 0;
-  const marginBottom = parseFloat(getComputedStyle(bottom).marginBottom) || 0;
-  return getContentBottom() + marginBottom;
+function getSectionOneHeight() {
+  const section = document.querySelector(".section-one");
+  return section ? section.offsetHeight : 0;
+}
+
+function updateSectionOneHeight() {
+  const section = document.querySelector(".section-one");
+  const text = document.querySelector(".plans-block");
+  if (!section || !text) return;
+
+  const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+  const textBottom = text.getBoundingClientRect().bottom + window.scrollY;
+  const sectionHeight = Math.ceil(textBottom - sectionTop + 32);
+  section.style.minHeight = `${sectionHeight}px`;
+}
+
+function updateSectionTwoVisibility() {
+  const section = document.querySelector(".section-two");
+  if (!section) return;
+
+  document.documentElement.classList.toggle(
+    "section-two-visible",
+    section.getBoundingClientRect().top < window.innerHeight
+  );
 }
 
 // maxScroll через позицию .bottom-image + запас
@@ -292,7 +311,9 @@ if (slider && handle) {
   });
 
   window.addEventListener("scroll", updateHandle);
+  window.addEventListener("scroll", updateSectionTwoVisibility);
   window.addEventListener("resize", updateHandle);
+  window.addEventListener("resize", updateSectionTwoVisibility);
 }
 
 // Вращающиеся текстовые кольца
@@ -353,7 +374,7 @@ function updateLeftPlaceholder() {
     ".decor-strip, .left-placeholder, .right-placeholder, .placeholder"
   );
 
-  const pageHeight = getPageBottom();
+  const pageHeight = getSectionOneHeight();
 
   placeholders.forEach((placeholder) => {
     placeholder.style.height = `${pageHeight}px`;
@@ -362,7 +383,7 @@ function updateLeftPlaceholder() {
 
 function updateStars() {
   const stars = document.querySelectorAll(".curved-stars svg");
-  const pageHeight = getPageBottom();
+  const pageHeight = getSectionOneHeight();
   const positions = [1 / 6, 1 / 2, 5 / 6];
 
   stars.forEach((star, index) => {
@@ -371,8 +392,10 @@ function updateStars() {
 }
 
 function refreshPageLayout() {
+  updateSectionOneHeight();
   updateLeftPlaceholder();
   updateStars();
+  updateSectionTwoVisibility();
   updateHandle();
   void document.body.offsetHeight;
   updateHandle();
@@ -385,6 +408,9 @@ if (window.ResizeObserver) {
 
   const bottomImage = document.querySelector(".bottom-image");
   if (bottomImage) ro.observe(bottomImage);
+
+  const plansBlock = document.querySelector(".plans-block");
+  if (plansBlock) ro.observe(plansBlock);
 }
 
 // После загрузки шрифтов
