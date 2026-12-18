@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>where am i</title>
+  <link rel="stylesheet" href="link-context-menu.css">
+  <script src="link-context-menu.js" defer></script>
+  <style>
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: #000;
+    }
+
+    body {
+      background-image: url("where.png");
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      image-rendering: pixelated;
+    }
+
+    .where-player {
+      position: fixed;
+      top: 40%;
+      left: 50%;
+      z-index: 10;
+      width: min(708px, calc(100vw - 16px));
+      aspect-ratio: 708 / 170;
+      transform: translateX(-50%);
+      image-rendering: pixelated;
+    }
+
+    .where-player-sprite {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      image-rendering: pixelated;
+    }
+
+    .where-player-play-start {
+      z-index: 1;
+    }
+
+    .where-player-play-pause {
+      display: none;
+      z-index: 1;
+    }
+
+    .where-player.is-playing .where-player-play-start {
+      display: none;
+    }
+
+    .where-player.is-playing .where-player-play-pause {
+      display: block;
+    }
+
+    .where-player-play {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 3;
+      width: 14.4068%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .where-player-seek {
+      position: absolute;
+      top: 38.8235%;
+      left: 14.4068%;
+      z-index: 2;
+      width: 80.6497%;
+      height: 40.5882%;
+      cursor: ew-resize;
+      touch-action: none;
+    }
+
+    .where-player-seek-thumb {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      mix-blend-mode: difference;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+  <div class="where-player" aria-label="Audio player">
+    <img class="where-player-sprite where-player-play-start" src="images/player_where/start_knob.png" alt="" aria-hidden="true">
+    <img class="where-player-sprite where-player-play-pause" src="images/player_where/pause_knob.png" alt="" aria-hidden="true">
+    <img class="where-player-sprite" src="images/player_where/music_line.png" alt="" aria-hidden="true">
+    <img class="where-player-sprite where-player-seek-thumb" id="wherePlayerThumb" src="images/player_where/music_cursor.png" alt="" aria-hidden="true">
+
+    <button class="where-player-play" id="wherePlayerPlay" type="button" aria-label="Play"></button>
+
+    <div class="where-player-seek" id="wherePlayerSeek" role="slider"
+      aria-label="Track position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    </div>
+
+    <audio id="wherePlayerAudio" src="where.mp3" preload="metadata"></audio>
+  </div>
+
+  <script>
+    const wherePlayer = document.querySelector(".where-player");
+    const wherePlayerPlay = document.getElementById("wherePlayerPlay");
+    const wherePlayerSeek = document.getElementById("wherePlayerSeek");
+    const wherePlayerThumb = document.getElementById("wherePlayerThumb");
+    const wherePlayerAudio = document.getElementById("wherePlayerAudio");
+    let wherePlayerDragging = false;
+
+    function setWherePlayerPosition(percent) {
+      const safePercent = Math.max(0, Math.min(100, percent));
+      const canvasWidth = wherePlayer.clientWidth;
+      const trackStart = canvasWidth * 102 / 708;
+      const trackEnd = canvasWidth * 673 / 708;
+      const cursorCenter = canvasWidth * 122.5 / 708;
+      wherePlayerThumb.style.left = `${trackStart + (trackEnd - trackStart) * safePercent / 100 - cursorCenter}px`;
+      wherePlayerSeek.setAttribute("aria-valuenow", String(Math.round(safePercent)));
+    }
+
+    function seekWherePlayerFromPointer(event) {
+      const bounds = wherePlayerSeek.getBoundingClientRect();
+      const percent = (event.clientX - bounds.left) / bounds.width * 100;
+      setWherePlayerPosition(percent);
+
+      if (Number.isFinite(wherePlayerAudio.duration)) {
+        wherePlayerAudio.currentTime = wherePlayerAudio.duration * Math.max(0, Math.min(1, percent / 100));
+      }
+    }
+
+    wherePlayerPlay.addEventListener("click", () => {
+      if (wherePlayerAudio.paused) {
+        wherePlayerAudio.play().catch((error) => {
+          console.error("Unable to play where player track:", error);
+        });
+      } else {
+        wherePlayerAudio.pause();
+      }
+    });
+
+    wherePlayerSeek.addEventListener("pointerdown", (event) => {
+      wherePlayerDragging = true;
+      wherePlayerSeek.setPointerCapture(event.pointerId);
+      seekWherePlayerFromPointer(event);
+    });
+
+    wherePlayerSeek.addEventListener("pointermove", (event) => {
+      if (wherePlayerDragging) seekWherePlayerFromPointer(event);
+    });
+
+    wherePlayerSeek.addEventListener("pointerup", (event) => {
+      wherePlayerDragging = false;
+      if (wherePlayerSeek.hasPointerCapture(event.pointerId)) {
+        wherePlayerSeek.releasePointerCapture(event.pointerId);
+      }
+    });
+
+    wherePlayerAudio.addEventListener("play", () => {
+      wherePlayer.classList.add("is-playing");
+      wherePlayerPlay.setAttribute("aria-label", "Pause");
+    });
+
+    wherePlayerAudio.addEventListener("pause", () => {
+      wherePlayer.classList.remove("is-playing");
+      wherePlayerPlay.setAttribute("aria-label", "Play");
+    });
+
+    wherePlayerAudio.addEventListener("ended", () => {
+      setWherePlayerPosition(0);
+    });
+
+    wherePlayerAudio.addEventListener("timeupdate", () => {
+      if (!wherePlayerDragging && Number.isFinite(wherePlayerAudio.duration)) {
+        setWherePlayerPosition(wherePlayerAudio.currentTime / wherePlayerAudio.duration * 100);
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      const duration = wherePlayerAudio.duration;
+      const percent = Number.isFinite(duration) && duration > 0
+        ? wherePlayerAudio.currentTime / duration * 100
+        : Number(wherePlayerSeek.getAttribute("aria-valuenow"));
+      setWherePlayerPosition(percent);
+    });
+
+    setWherePlayerPosition(0);
+  </script>
+</body>
+</html>

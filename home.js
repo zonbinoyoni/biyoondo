@@ -1,6 +1,50 @@
 const slider = document.getElementById("mySlider");
 const handle = slider ? slider.querySelector(".slider-handle") : null;
 
+const bloodDropFrames = Array.from({ length: 12 }, (_, index) => {
+  const frame = new Image();
+  frame.src = `images/blood_drop/0%20(${index + 1}).png`;
+  return frame.src;
+});
+const bloodDrop = document.querySelector(".blood-drog");
+
+function setRandomBloodDropPosition(drop) {
+  const halfDropWidth = drop.getBoundingClientRect().width / 2;
+  const minLeft = Math.min(halfDropWidth, window.innerWidth / 2);
+  const maxLeft = Math.max(window.innerWidth - halfDropWidth, window.innerWidth / 2);
+  const left = minLeft + Math.random() * (maxLeft - minLeft);
+  drop.style.left = `${left}px`;
+}
+
+function playBloodDropCycle(drop) {
+  let frameIndex = 0;
+  drop.src = bloodDropFrames[frameIndex];
+  drop.classList.add("is-active");
+
+  const frameTimer = window.setInterval(() => {
+    frameIndex += 1;
+    if (frameIndex >= bloodDropFrames.length) {
+      window.clearInterval(frameTimer);
+      drop.classList.remove("is-active");
+      setRandomBloodDropPosition(drop);
+      scheduleBloodDropCycle(drop);
+      return;
+    }
+
+    drop.src = bloodDropFrames[frameIndex];
+  }, 100);
+}
+
+function scheduleBloodDropCycle(drop) {
+  const delay = 2000 + Math.random() * 3000;
+  window.setTimeout(() => playBloodDropCycle(drop), delay);
+}
+
+if (bloodDrop) {
+  setRandomBloodDropPosition(bloodDrop);
+  scheduleBloodDropCycle(bloodDrop);
+}
+
 let dragging = false;
 
 const audioPlayer = document.getElementById("miniPlayerAudio");
@@ -13,7 +57,23 @@ const introAudio = document.getElementById("miniPlayerIntroAudio");
 let audioTracks = [];
 let shuffledTracks = [];
 let currentTrackIndex = 0;
-let startupSoundPending = false;
+
+const clickSound = new Audio("klick_sound.wav");
+clickSound.preload = "auto";
+clickSound.volume = 0.7;
+
+function playClickSound() {
+  const sound = clickSound.cloneNode();
+  sound.volume = clickSound.volume;
+  sound.play().catch(() => {});
+}
+
+document.addEventListener("click", (event) => {
+  const clickable = event.target.closest(
+    "a, button, input, [role='button'], .custom-slider .slider-handle"
+  );
+  if (clickable) playClickSound();
+});
 
 function shuffleAudioTracks(previousTrack = "") {
   shuffledTracks = [...audioTracks];
@@ -41,20 +101,6 @@ function updatePlayButton() {
   const isPlaying = !audioPlayer.paused || (introAudio && !introAudio.paused);
   playButton.textContent = isPlaying ? "Ⅱ" : "▶";
   playButton.setAttribute("aria-label", isPlaying ? "Pause" : "Play");
-}
-
-function playStartupSound() {
-  if (!startupSoundPending) return;
-
-  introAudio.volume = audioPlayer.volume;
-  introAudio.play().catch((error) => {
-    if (error.name !== "NotAllowedError") {
-      console.error("Startup sound playback failed:", error);
-      startupSoundPending = false;
-      playCurrentTrack();
-    }
-    updatePlayButton();
-  });
 }
 
 function playCurrentTrack() {
@@ -121,8 +167,6 @@ async function initializeAudioPlayer() {
     audioTracks = manifest.tracks;
     shuffleAudioTracks();
     loadAudioTrack();
-    startupSoundPending = true;
-    playStartupSound();
   } catch (error) {
     trackName.textContent = "Playlist unavailable";
     playButton.disabled = true;
@@ -140,21 +184,13 @@ if (audioPlayer && trackName && playButton && nextButton && seekControl && volum
       audioPlayer.pause();
     } else if (introAudio && !introAudio.paused) {
       introAudio.pause();
-    } else if (startupSoundPending) {
-      playStartupSound();
     } else {
       playCurrentTrack();
     }
   });
 
   nextButton.addEventListener("click", () => {
-    if (startupSoundPending) {
-      introAudio.pause();
-      startupSoundPending = false;
-      playCurrentTrack();
-    } else {
-      playNextTrack();
-    }
+    playNextTrack();
   });
 
   audioPlayer.addEventListener("play", () => {
@@ -179,8 +215,7 @@ if (audioPlayer && trackName && playButton && nextButton && seekControl && volum
   introAudio.addEventListener("play", updatePlayButton);
   introAudio.addEventListener("pause", updatePlayButton);
   introAudio.addEventListener("ended", () => {
-    startupSoundPending = false;
-    loadAudioTrack(true);
+    updatePlayButton();
   });
 
   audioPlayer.addEventListener("error", () => {
@@ -199,6 +234,14 @@ if (audioPlayer && trackName && playButton && nextButton && seekControl && volum
   });
 
   initializeAudioPlayer();
+
+  window.setInterval(() => {
+    if (audioPlayer.paused || (introAudio && !introAudio.paused)) return;
+
+    introAudio.volume = audioPlayer.volume;
+    introAudio.currentTime = 0;
+    introAudio.play().catch(() => {});
+  }, 30000);
 }
 
 // Реальная нижняя граница контента
@@ -216,12 +259,12 @@ function getSectionOneHeight() {
 
 function updateSectionOneHeight() {
   const section = document.querySelector(".section-one");
-  const text = document.querySelector(".plans-block");
-  if (!section || !text) return;
+  const content = document.querySelector(".section-one-window");
+  if (!section || !content) return;
 
   const sectionTop = section.getBoundingClientRect().top + window.scrollY;
-  const textBottom = text.getBoundingClientRect().bottom + window.scrollY;
-  const sectionHeight = Math.ceil(textBottom - sectionTop + 32);
+  const contentBottom = content.getBoundingClientRect().bottom + window.scrollY;
+  const sectionHeight = Math.ceil(contentBottom - sectionTop + 32);
   section.style.minHeight = `${sectionHeight}px`;
 }
 
@@ -235,14 +278,12 @@ function updateSectionTwoVisibility() {
   );
 }
 
-// maxScroll через позицию .bottom-image + запас
+// maxScroll через нижнюю границу .bottom-image
 function getMaxScroll() {
-  const BOTTOM_PADDING = 40;
-
   const contentBottom = getContentBottom();
   const viewport = window.innerHeight;
 
-  const byElement = Math.max(0, contentBottom + BOTTOM_PADDING - viewport);
+  const byElement = Math.max(0, contentBottom - viewport);
 
   const realScrollHeight = Math.max(
     document.body.scrollHeight,
@@ -381,6 +422,38 @@ function updateLeftPlaceholder() {
   });
 }
 
+function initializeTextBackdrop() {
+  const backdrop = document.querySelector(".text-backdrop");
+  const decorStrip = backdrop?.parentElement;
+  if (!backdrop || !decorStrip) return;
+
+  const spriteAspectRatio = 159 / 1024;
+  const updateTiles = () => {
+    const tileHeight = decorStrip.clientWidth * spriteAspectRatio;
+    if (tileHeight <= 0) return;
+
+    const tileCount = Math.ceil(decorStrip.clientHeight / tileHeight);
+    if (backdrop.childElementCount === tileCount) return;
+
+    const tiles = document.createDocumentFragment();
+    for (let index = 0; index < tileCount; index += 1) {
+      const tile = document.createElement("img");
+      tile.src = "images/text_back.png";
+      tile.alt = "";
+      if (index % 2 === 1) tile.classList.add("is-flipped");
+      tiles.appendChild(tile);
+    }
+
+    backdrop.replaceChildren(tiles);
+  };
+
+  updateTiles();
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(updateTiles);
+    observer.observe(decorStrip);
+  }
+}
+
 function updateStars() {
   const stars = document.querySelectorAll(".curved-stars svg");
   const pageHeight = getSectionOneHeight();
@@ -390,6 +463,8 @@ function updateStars() {
     star.style.top = `${pageHeight * positions[index]}px`;
   });
 }
+
+initializeTextBackdrop();
 
 function refreshPageLayout() {
   updateSectionOneHeight();
@@ -409,8 +484,8 @@ if (window.ResizeObserver) {
   const bottomImage = document.querySelector(".bottom-image");
   if (bottomImage) ro.observe(bottomImage);
 
-  const plansBlock = document.querySelector(".plans-block");
-  if (plansBlock) ro.observe(plansBlock);
+  const sectionOneWindow = document.querySelector(".section-one-window");
+  if (sectionOneWindow) ro.observe(sectionOneWindow);
 }
 
 // После загрузки шрифтов
@@ -422,6 +497,239 @@ if (document.fonts && document.fonts.ready) {
 window.addEventListener("load", refreshPageLayout);
 window.addEventListener("resize", refreshPageLayout);
 window.addEventListener("orientationchange", refreshPageLayout);
+
+function initializeSwimmies() {
+  const layer = document.querySelector(".swimmies");
+  if (!layer) return;
+
+  const swimmieSettings = [
+    { src: "images/swimmie_1.png", size: 50 },
+    { src: "images/swimmie_2.png", size: 64 }
+  ];
+  const swimmies = swimmieSettings.map(({ src, size }) => {
+    const element = document.createElement("img");
+    const speed = 20 + Math.random() * 30;
+    const angle = Math.random() * Math.PI * 2;
+
+    element.className = "swimmie";
+    element.src = src;
+    element.alt = "";
+    element.style.setProperty("--swimmie-size", `${size}px`);
+    layer.appendChild(element);
+
+    return {
+      element,
+      size,
+      x: Math.random() * Math.max(0, window.innerWidth - size),
+      y: Math.random() * Math.max(0, window.innerHeight - size),
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed
+    };
+  });
+
+  let previousTime = 0;
+
+  function animateSwimmies(time) {
+    const delta = previousTime
+      ? Math.min((time - previousTime) / 1000, 0.05)
+      : 0;
+    previousTime = time;
+
+    const maxX = Math.max(0, window.innerWidth);
+    const maxY = Math.max(0, window.innerHeight);
+
+    swimmies.forEach((swimmie) => {
+      swimmie.x += swimmie.vx * delta;
+      swimmie.y += swimmie.vy * delta;
+
+      if (swimmie.x < 0 || swimmie.x + swimmie.size > maxX) {
+        swimmie.x = Math.min(
+          Math.max(swimmie.x, 0),
+          maxX - swimmie.size
+        );
+        swimmie.vx *= -1;
+      }
+
+      if (swimmie.y < 0 || swimmie.y + swimmie.size > maxY) {
+        swimmie.y = Math.min(
+          Math.max(swimmie.y, 0),
+          maxY - swimmie.size
+        );
+        swimmie.vy *= -1;
+      }
+
+      swimmie.element.style.transform =
+        `translate3d(${swimmie.x}px, ${swimmie.y}px, 0)`;
+    });
+
+    requestAnimationFrame(animateSwimmies);
+  }
+
+  requestAnimationFrame(animateSwimmies);
+}
+
+function initializeCursorTrail() {
+  const supportsFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (!supportsFinePointer) return;
+
+  const cursorTrail = [];
+  const trailOpacities = [0.9, 0.68, 0.45];
+  const responseTimes = [55, 115, 190];
+
+  trailOpacities.forEach((opacity) => {
+    const cursor = document.createElement("img");
+    cursor.className = "cursor-trail";
+    cursor.src = "images/cursor-red.svg";
+    cursor.alt = "";
+    cursor.setAttribute("aria-hidden", "true");
+    cursor.draggable = false;
+    cursor.style.setProperty("--trail-opacity", String(opacity));
+    document.body.appendChild(cursor);
+    cursorTrail.push({ element: cursor, x: 0, y: 0 });
+  });
+
+  let targetX = 0;
+  let targetY = 0;
+  let previousTime = 0;
+  let animationFrame = null;
+  let initialized = false;
+
+  function animateCursorTrail(time) {
+    animationFrame = null;
+    if (document.hidden) return;
+
+    const delta = previousTime ? Math.min(time - previousTime, 50) : 16;
+    previousTime = time;
+    let isMoving = false;
+
+    cursorTrail.forEach((cursor, index) => {
+      const factor = 1 - Math.exp(-delta / responseTimes[index]);
+      cursor.x += (targetX - cursor.x) * factor;
+      cursor.y += (targetY - cursor.y) * factor;
+
+      if (Math.abs(targetX - cursor.x) + Math.abs(targetY - cursor.y) < 0.2) {
+        cursor.x = targetX;
+        cursor.y = targetY;
+      } else {
+        isMoving = true;
+      }
+
+      cursor.element.style.transform =
+        `translate3d(${cursor.x - 2}px, ${cursor.y - 1}px, 0)`;
+    });
+
+    if (isMoving) {
+      animationFrame = requestAnimationFrame(animateCursorTrail);
+    } else {
+      previousTime = 0;
+    }
+  }
+
+  function hideCursorTrail() {
+    cursorTrail.forEach((cursor) => cursor.element.classList.remove("is-visible"));
+    if (animationFrame !== null) cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+    previousTime = 0;
+  }
+
+  window.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse") return;
+
+    targetX = event.clientX;
+    targetY = event.clientY;
+
+    if (!initialized) {
+      cursorTrail.forEach((cursor) => {
+        cursor.x = targetX;
+        cursor.y = targetY;
+      });
+      initialized = true;
+    }
+    cursorTrail.forEach((cursor) => cursor.element.classList.add("is-visible"));
+
+    if (animationFrame === null && !document.hidden) {
+      animationFrame = requestAnimationFrame(animateCursorTrail);
+    }
+  }, { passive: true });
+
+  window.addEventListener("pointerleave", hideCursorTrail);
+  window.addEventListener("blur", hideCursorTrail);
+}
+
+initializeCursorTrail();
+initializeSwimmies();
+
+function initializeGameTransition() {
+  const demoButton = document.querySelector(".section-one-window");
+  if (!demoButton) return;
+  const transitionSound = new Audio("game_transition.mp3");
+  transitionSound.preload = "auto";
+  transitionSound.volume = 1;
+
+  demoButton.addEventListener("click", async () => {
+    demoButton.disabled = true;
+    transitionSound.currentTime = 0;
+    transitionSound.play().catch(() => {});
+    if (!audioPlayer.paused) {
+      audioPlayer.pause();
+    } else if (introAudio && !introAudio.paused) {
+      introAudio.pause();
+    }
+
+    const rect = demoButton.getBoundingClientRect();
+    const frame = document.createElement("div");
+    frame.className = "game-transition-frame";
+    frame.style.left = `${rect.left}px`;
+    frame.style.top = `${rect.top}px`;
+    frame.style.width = `${rect.width}px`;
+    frame.style.height = `${rect.height}px`;
+    document.body.appendChild(frame);
+    void frame.offsetWidth;
+
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const positions = [
+      {
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height
+      },
+      {
+        left: rect.left / 2,
+        top: rect.top / 2,
+        width: (rect.width + viewportWidth) / 2,
+        height: (rect.height + viewportHeight) / 2
+      },
+      {
+        left: 0,
+        top: 0,
+        width: viewportWidth,
+        height: viewportHeight
+      }
+    ];
+
+    for (const position of positions) {
+      frame.style.left = `${position.left}px`;
+      frame.style.top = `${position.top}px`;
+      frame.style.width = `${position.width}px`;
+      frame.style.height = `${position.height}px`;
+      await new Promise((resolve) => setTimeout(resolve, 180));
+    }
+
+    window.location.href = "game.html";
+  });
+}
+
+initializeGameTransition();
+
+window.addEventListener("pageshow", () => {
+  const frame = document.querySelector(".game-transition-frame");
+  if (frame) frame.remove();
+
+  const demoButton = document.querySelector(".section-one-window");
+  if (demoButton) demoButton.disabled = false;
+});
 
 // Периодический пересчёт первые 2 секунды
 let ticks = 0;

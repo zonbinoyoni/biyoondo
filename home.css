@@ -30,26 +30,12 @@ body {
   cursor: url("images/cursor-red.svg") 2 1, auto;
 }
 
-a.version-switch,
-a.version-switch:hover {
-  position: fixed;
-  top: 10px;
-  right: 10px;
-  z-index: 10004;
-  padding: 6px 9px;
-  border: 1px solid #7d1024;
-  background: rgba(5, 4, 6, 0.94);
-  color: #f2e7e9;
-  font: 11px/1.35 monospace;
-  text-shadow: none;
-}
-
 body::before,
 body::after {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 2147483647;
+  z-index: 2147483646;
   pointer-events: none;
   background-repeat: no-repeat;
   background-position: center;
@@ -113,6 +99,24 @@ input[type="range"]:hover,
 [role="button"]:hover *,
 .custom-slider .slider-handle:hover {
   cursor: url("images/cursor-white.svg") 2 1, pointer;
+}
+
+.cursor-trail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  opacity: 0;
+  user-select: none;
+  will-change: transform;
+  transition: opacity 100ms linear;
+}
+
+.cursor-trail.is-visible {
+  opacity: var(--trail-opacity);
 }
 
 .mini-player {
@@ -304,8 +308,8 @@ input[type="range"]:hover,
 .intro-text,
 .plans-block {
   position: relative;
-  width: min(620px, calc(100% - 40px));
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
   padding-top: 8vh;
   box-sizing: border-box;
 
@@ -320,8 +324,29 @@ input[type="range"]:hover,
     0 0 20px black;
 }
 
+.section-one-text-container {
+  position: relative;
+  z-index: 1;
+  width: min(620px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-sizing: border-box;
+}
+
 .intro-about {
+  padding-top: 0;
   text-align: center;
+}
+
+.intro-about-title-container {
+  display: flex;
+  min-height: 100px;
+  align-items: center;
+  justify-content: center;
+  margin: 18px auto;
+  padding: 12px 8px;
+  box-sizing: border-box;
 }
 
 .intro-about-title {
@@ -331,6 +356,7 @@ input[type="range"]:hover,
   --title-scale-y: 2;
   --title-skew-x: 1deg;
   --title-skew-y: -1deg;
+  margin: 0;
   font-size: clamp(28px, 3.2vw, 34px);
   text-align: center;
   transform:
@@ -341,7 +367,7 @@ input[type="range"]:hover,
 }
 
 .intro-about-copy {
-  font-family: "UnifrakturMaguntia", serif;
+  font-family: monospace;
 }
 
 .intro-text {
@@ -363,6 +389,115 @@ input[type="range"]:hover,
 
 .plans-block p {
   margin: 0;
+}
+
+.section-one-window {
+  position: relative;
+  display: block;
+  z-index: 1;
+  width: min(620px, calc(100% - 40px));
+  aspect-ratio: 16 / 9;
+  margin: 8vh auto 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  pointer-events: auto;
+  background: #000000;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.section-one-window::before,
+.section-one-window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  filter: grayscale(1);
+}
+
+.section-one-window::before {
+  background-image: url("glitch.png");
+  animation: window-noise-frame-one 0.4s steps(1, end) infinite;
+}
+
+.section-one-window::after {
+  background-image: url("glitch2.png");
+  animation: window-noise-frame-two 0.4s steps(1, end) infinite;
+}
+
+@keyframes window-noise-frame-one {
+  0%,
+  49.999% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes window-noise-frame-two {
+  0%,
+  49.999% {
+    opacity: 0;
+  }
+
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.section-one-window-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgba(0, 0, 0, 0);
+  transition: background-color 400ms ease;
+}
+
+.section-one-window-label {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  font: clamp(16px, 2vw, 22px)/1.4 "Press Start 2P", monospace;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.section-one-window:hover .section-one-window-shade,
+.section-one-window:focus-visible .section-one-window-shade {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.section-one-window:hover .section-one-window-label,
+.section-one-window:focus-visible .section-one-window-label {
+  opacity: 1;
+}
+
+.section-one-window:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.game-transition-frame {
+  position: fixed;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  border: 3px solid #fff;
+  pointer-events: none;
 }
 
 
@@ -609,6 +744,7 @@ svg.text-ring-2 text {
   left: 0;
   width: 100%;
   height: 100%;
+  z-index: 2147483646;
   pointer-events: none;
 }
 
@@ -620,6 +756,57 @@ svg.text-ring-2 text {
   display: block;
   overflow: visible;
   fill: white;
+}
+
+.wide-red-star-button {
+  position: absolute;
+  left: 81%;
+  top: 15%;
+  width: 200px;
+  height: 100px;
+  z-index: 2147483647;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  animation: blinkie-pulse 3.6s ease-in-out infinite;
+}
+
+.wide-red-star {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  transition: filter 180ms ease;
+}
+
+.wide-red-star-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  font: 14px/1 "Press Start 2P", monospace;
+  text-shadow:
+    2px 2px 0 #000,
+    -1px -1px 0 #000;
+  pointer-events: none;
+}
+
+.wide-red-star-button:hover,
+.wide-red-star-button:focus-visible {
+  animation: none;
+  filter: brightness(1.5);
+  outline: none;
+}
+
+.wide-red-star-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 6px;
 }
 
 .curved-star {
@@ -708,8 +895,72 @@ html::-webkit-scrollbar {
 }
 
 .section-two {
-  min-height: 100vh;
+  min-height: 50vh;
+  background: #000 url("images/bloody background.png") center / cover no-repeat;
+  image-rendering: pixelated;
+}
+
+.image-gallery-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 12px 0;
+}
+
+.image-gallery-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  width: min(100%, 1400px);
+}
+
+.image-gallery-row img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.section-three {
   background: #000;
+}
+
+.swimmies {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.swimmie {
+  position: absolute;
+  display: block;
+  width: var(--swimmie-size);
+  height: var(--swimmie-size);
+  object-fit: contain;
+  filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.45));
+  will-change: transform;
+}
+
+.blood-drog {
+  position: fixed;
+  top: 0;
+  height: 100vh;
+  width: auto;
+  z-index: 2147483645;
+  pointer-events: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+  visibility: hidden;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.blood-drog.is-active {
+  visibility: visible;
 }
 
 .skeleton {
@@ -773,19 +1024,48 @@ html::-webkit-scrollbar {
   background-size: auto;
 }
 
+.text-backdrop {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.text-backdrop img {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+}
+
+.text-backdrop img.is-flipped {
+  transform: scaleY(-1);
+}
+
+.section-one-banner {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
 
 
 .left-placeholder {
   position: absolute;
   top: 0;
-  left: 0;
+  left: auto;
+  right: 100%;
   width: var(--paper-texture-width);
   height: 100%;
   box-sizing: border-box;
   z-index: 0;
   pointer-events: none;
 
-  background-image: url("images/бумагалево.png");
+  background-image: url("images/бумагаправо.png");
   background-repeat: repeat-y;
   background-position: right top;
   background-size: var(--paper-texture-width) 2000px;
@@ -794,14 +1074,15 @@ html::-webkit-scrollbar {
 .right-placeholder {
   position: absolute;
   top: 0;
-  right: 0;
+  left: 100%;
+  right: auto;
   width: var(--paper-texture-width);
   min-height: 100vh;
   box-sizing: border-box;
   z-index: 0;
   pointer-events: none;
 
-  background-image: url("images/бумагаправо.png");
+  background-image: url("images/бумагалево.png");
   background-repeat: repeat-y;
   background-position: left top;
   background-size: var(--paper-texture-width) 2000px;
@@ -827,10 +1108,9 @@ html::-webkit-scrollbar {
   z-index: 9998;
 
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 2px;
+  gap: 16px;
 
   width: 100%;
   margin: 0 auto;
@@ -838,19 +1118,39 @@ html::-webkit-scrollbar {
   padding: 2px 2px 20px;
 }
 
+.socials-paragraph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.socials-heading {
+  margin: 0;
+  color: white;
+  font: 30px/1.2 "Mountains of Christmas", cursive;
+  text-align: center;
+  text-transform: lowercase;
+}
+
+.blinkie-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  width: 100%;
+}
+
 /* Все блинки — высота 31 px, ширина автоматически */
-.bottom-image > img,
+.blinkie-row > img,
 .image-button img {
   display: block;
   height: 31px;
   width: auto;
   max-width: none;
   object-fit: contain;
-}
-
-.bottom-image > img.skeleton {
-  width: auto;
-  height: auto;
 }
 
 /* Блинки-ссылки с эффектом наведения */

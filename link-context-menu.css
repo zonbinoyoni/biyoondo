@@ -1,0 +1,48 @@
+.link-context-menu {
+  position: fixed;
+  z-index: 2147483647;
+  min-width: 50px;
+  padding: 2px;
+  border: 1px solid #7d1024;
+  background: rgba(5, 4, 6, 0.97);
+  box-shadow: 0 0 12px rgba(153, 0, 33, 0.55), inset 0 0 18px rgba(90, 0, 20, 0.25);
+  color: #f2e7e9;
+  font: 10px/1.4 monospace;
+  transform: scale(1.5);
+  transform-origin: top left;
+}
+
+.link-context-menu[hidden] {
+  display: none;
+}
+
+.link-context-menu a {
+  display: block;
+  padding: 5px 7px;
+  color: #f2e7e9;
+  font: inherit;
+  text-decoration: none;
+  text-shadow: none;
+  white-space: nowrap;
+}
+
+.link-context-menu a:hover,
+.link-context-menu a:focus-visible {
+  background: #7d1024;
+  color: #fff;
+  outline: none;
+  text-shadow: none;
+}
+
+.right-click-blood-drop {
+  position: fixed;
+  z-index: 2147483647;
+  width: auto;
+  height: 100vh;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+.right-click-blood-drop[hidden] {
+  display: none;
+}

@@ -8,6 +8,8 @@
 
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="link-context-menu.css">
+  <script src="link-context-menu.js" defer></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,12 +28,17 @@
       margin: 0;
       padding: 24px;
       box-sizing: border-box;
-      background-image: none;
+      background-image: url("images/background4.png");
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: cover;
+      image-rendering: pixelated;
     }
 
     .start-screen {
       position: relative;
       isolation: isolate;
+      z-index: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -55,6 +62,7 @@
       max-height: 70vh;
       max-height: 70dvh;
       object-fit: contain;
+      image-rendering: pixelated;
       transform: translate(-50%, -50%);
       animation: sprite-float 3s ease-in-out infinite;
       z-index: 0;
@@ -104,20 +112,6 @@
       color: #fff;
     }
 
-    .audio-start-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      opacity: 0;
-      cursor: pointer;
-    }
-
     .intro-text {
       position: absolute;
       left: 30%;
@@ -160,7 +154,23 @@
         0 0 12px white;
     }
 
+    .screen-text-border {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      color: #fff;
+      font: 20px/1 "Mountains of Christmas", cursive;
+      letter-spacing: 1px;
+      pointer-events: none;
+      text-shadow: 0 0 4px #000;
+    }
 
+    .screen-text-border span {
+      position: absolute;
+      white-space: pre;
+      transform-origin: center;
+    }
 
   </style>
 </head>
@@ -169,47 +179,153 @@
   <main class="start-screen">
     <img
       class="start-image"
-      src="start%20img.jpeg"
+      src="images/swimmie_2.png"
       alt="Start"
     >
 
     <div class="text-window">
-      <p>Hello!</p>
-      <p>Click below to enter the main website.</p>
-      <p><a href="home.html">click here</a></p>
+      <p>Now entering...</p>
+      <p>Zombika Biyoondo Dimension.</p>
+      <p><a href="home.html">enter</a></p>
     </div>
   </main>
 
-  <button
-    class="audio-start-overlay"
-    id="audioStartOverlay"
-    type="button"
-    aria-label="Click to start audio"
-  ></button>
-
-  <audio
-    id="waitingScreenAudio"
-    src="waiting%20screen.mp3"
-    loop
-    preload="auto"
-  ></audio>
+  <div
+    class="screen-text-border"
+    id="screenTextBorder"
+    data-text="This site only has a desktop version. For now. It's not meant for phones and will look broken/messed up. I warned you."
+    aria-hidden="true"
+  ></div>
 
   <script>
-    const waitingScreenAudio = document.getElementById("waitingScreenAudio");
-    const audioStartOverlay = document.getElementById("audioStartOverlay");
+    const screenTextBorder = document.getElementById("screenTextBorder");
+    const duplicateScreenTextBorder = screenTextBorder.cloneNode(false);
+    duplicateScreenTextBorder.id = "screenTextBorderDuplicate";
+    screenTextBorder.after(duplicateScreenTextBorder);
 
-    audioStartOverlay.addEventListener("click", async (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-
-      try {
-        await waitingScreenAudio.play();
-        audioStartOverlay.disabled = true;
-        audioStartOverlay.hidden = true;
-      } catch (error) {
-        console.error("Could not play waiting screen audio:", error);
-      }
+    const screenTextBorders = [
+      { element: screenTextBorder, characterStep: 10, inset: 350, rotationDegrees: -20, speed: 80 },
+      { element: duplicateScreenTextBorder, characterStep: 10, inset: 350, rotationDegrees: 20, speed: 80 }
+    ].map((border) => {
+      const rotationRadians = border.rotationDegrees * Math.PI / 180;
+      return {
+        ...border,
+        pattern: `${border.element.dataset.text.trim()}   `,
+        rotationCosine: Math.cos(rotationRadians),
+        rotationSine: Math.sin(rotationRadians),
+        characters: [],
+        offset: 0,
+        previousFrame: 0,
+        perimeter: 0,
+        centerX: 0,
+        centerY: 0,
+        radiusX: 0,
+        radiusY: 0,
+        ellipseSamples: []
+      };
     });
+
+    function layoutScreenTextBorder(border) {
+      border.centerX = window.innerWidth / 2;
+      border.centerY = window.innerHeight / 2;
+      border.radiusX = Math.max(0, border.centerX - border.inset);
+      border.radiusY = Math.max(0, border.centerY - border.inset);
+
+      const sampleCount = Math.max(720, Math.ceil(Math.PI * Math.max(border.radiusX, border.radiusY)));
+      const startAngle = -Math.PI / 2;
+      border.ellipseSamples = [{ distance: 0, angle: startAngle }];
+      let previousX = border.centerX + border.radiusX * Math.cos(startAngle);
+      let previousY = border.centerY + border.radiusY * Math.sin(startAngle);
+      border.perimeter = 0;
+
+      for (let index = 1; index <= sampleCount; index++) {
+        const angle = startAngle - index / sampleCount * Math.PI * 2;
+        const x = border.centerX + border.radiusX * Math.cos(angle);
+        const y = border.centerY + border.radiusY * Math.sin(angle);
+        border.perimeter += Math.hypot(x - previousX, y - previousY);
+        border.ellipseSamples.push({ distance: border.perimeter, angle });
+        previousX = x;
+        previousY = y;
+      }
+
+      border.offset %= border.perimeter || 1;
+
+      const characterCount = Math.ceil(border.perimeter / border.characterStep);
+      while (border.characters.length < characterCount) {
+        const character = document.createElement("span");
+        border.element.appendChild(character);
+        border.characters.push(character);
+      }
+
+      while (border.characters.length > characterCount) {
+        border.characters.pop().remove();
+      }
+
+      border.characters.forEach((character, index) => {
+        const patternIndex = border.pattern.length - 1 - (index % border.pattern.length);
+        character.textContent = border.pattern[patternIndex] === " " ? "\u00a0" : border.pattern[patternIndex];
+      });
+    }
+
+    function layoutScreenTextBorders() {
+      screenTextBorders.forEach(layoutScreenTextBorder);
+    }
+
+    function getBorderPosition(border, distance) {
+      let low = 1;
+      let high = border.ellipseSamples.length - 1;
+
+      while (low < high) {
+        const middle = Math.floor((low + high) / 2);
+        if (border.ellipseSamples[middle].distance < distance) {
+          low = middle + 1;
+        } else {
+          high = middle;
+        }
+      }
+
+      const previous = border.ellipseSamples[low - 1];
+      const next = border.ellipseSamples[low];
+      const segmentLength = next.distance - previous.distance;
+      const progress = segmentLength
+        ? (distance - previous.distance) / segmentLength
+        : 0;
+      const angle = previous.angle + (next.angle - previous.angle) * progress;
+      const directionX = border.radiusX * Math.sin(angle);
+      const directionY = -border.radiusY * Math.cos(angle);
+      const offsetX = border.radiusX * Math.cos(angle);
+      const offsetY = border.radiusY * Math.sin(angle);
+
+      return {
+        x: border.centerX + offsetX * border.rotationCosine - offsetY * border.rotationSine,
+        y: border.centerY + offsetX * border.rotationSine + offsetY * border.rotationCosine,
+        rotation: Math.atan2(directionY, directionX) * 180 / Math.PI + 180 + border.rotationDegrees
+      };
+    }
+
+    function animateScreenTextBorder(timestamp) {
+      screenTextBorders.forEach((border) => {
+        if (border.previousFrame) {
+          const elapsed = Math.min(timestamp - border.previousFrame, 100);
+          border.offset = (border.offset + elapsed * border.speed / 1000) % (border.perimeter || 1);
+        }
+        border.previousFrame = timestamp;
+
+        border.characters.forEach((character, index) => {
+          const distance = (index * border.characterStep + border.offset) % (border.perimeter || 1);
+          const position = getBorderPosition(border, distance);
+          character.style.left = `${position.x}px`;
+          character.style.top = `${position.y}px`;
+          character.style.transform = `translate(-50%, -50%) rotate(${position.rotation}deg)`;
+        });
+      });
+
+      window.requestAnimationFrame(animateScreenTextBorder);
+    }
+
+    layoutScreenTextBorders();
+    window.addEventListener("resize", layoutScreenTextBorders);
+    window.requestAnimationFrame(animateScreenTextBorder);
   </script>
 </body>
 </html>

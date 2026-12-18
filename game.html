@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="link-context-menu.css">
+  <script src="link-context-menu.js" defer></script>
+  <style>
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: #000;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      cursor: none;
+      overflow: hidden;
+    }
+
+    .game-window {
+      position: relative;
+      width: min(80vw, 960px);
+      aspect-ratio: 16 / 9;
+      max-height: 70vh;
+      overflow: hidden;
+      box-sizing: border-box;
+      border: 1px solid #fff;
+      background: #000;
+    }
+
+    .game-window::before,
+    .game-window::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: cover;
+      filter: grayscale(1);
+      opacity: 0;
+    }
+
+    .game-window::before {
+      background-image: url("glitch.png");
+      animation:
+        game-glitch-fade 5s ease-in-out forwards,
+        game-glitch-frame-a 0.4s steps(1, end) infinite;
+    }
+
+    .game-window::after {
+      background-image: url("glitch2.png");
+      animation:
+        game-glitch-fade 5s ease-in-out forwards,
+        game-glitch-frame-b 0.4s steps(1, end) infinite;
+    }
+
+    .game-content {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .game-player {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 12px;
+      height: 72px;
+      background: #fff;
+      image-rendering: pixelated;
+    }
+
+    .escape-button {
+      position: fixed;
+      z-index: 2;
+      top: 16px;
+      left: 16px;
+      padding: 9px 10px;
+      border: 2px solid #fff;
+      border-radius: 0;
+      background: #000;
+      box-shadow: 4px 4px 0 #fff;
+      color: #fff;
+      cursor: none;
+      font: 10px/1 "Press Start 2P", "Courier New", monospace;
+      image-rendering: pixelated;
+    }
+
+    .escape-button:focus-visible {
+      outline: 2px dashed #fff;
+      outline-offset: 6px;
+    }
+
+    .escape-button.is-pressed,
+    .escape-button:active {
+      transform: translate(3px, 3px);
+      background: #fff;
+      box-shadow: 1px 1px 0 #fff;
+      color: #000;
+    }
+
+    @keyframes game-glitch-fade {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 0.5;
+      }
+    }
+
+    @keyframes game-glitch-frame-a {
+      0%,
+      49.999% {
+        visibility: visible;
+      }
+
+      50%,
+      100% {
+        visibility: hidden;
+      }
+    }
+
+    @keyframes game-glitch-frame-b {
+      0%,
+      49.999% {
+        visibility: hidden;
+      }
+
+      50%,
+      100% {
+        visibility: visible;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-window" aria-label="Game window">
+    <div class="game-content" id="gameContent">
+      <div class="game-player" id="gamePlayer" aria-hidden="true"></div>
+    </div>
+  </main>
+  <button class="escape-button" id="escapeButton" type="button" aria-label="Return to previous page (Escape)">ESC</button>
+  <script>
+    const escapeButton = document.getElementById("escapeButton");
+    const gameContent = document.getElementById("gameContent");
+    const gamePlayer = document.getElementById("gamePlayer");
+    const clickSound = new Audio("klick_sound.wav");
+    clickSound.preload = "auto";
+    clickSound.volume = 0.7;
+
+    function playClickSound() {
+      const sound = clickSound.cloneNode();
+      sound.volume = clickSound.volume;
+      sound.play().catch(() => {});
+    }
+
+    document.addEventListener("click", (event) => {
+      const clickable = event.target.closest(
+        "a, button, input, [role='button']"
+      );
+      if (clickable) playClickSound();
+    });
+
+    const pressedMovementKeys = new Set();
+    let playerX = 0;
+    let playerY = 0;
+    let previousMovementTime = 0;
+    const playerSpeed = 180;
+    let roomX = 0;
+    let roomY = 0;
+    let roomTransitionUntil = 0;
+    const rooms = new Map();
+
+    function getRoom() {
+      const roomKey = `${roomX},${roomY}`;
+      if (!rooms.has(roomKey)) {
+        rooms.set(roomKey, { background: "#000" });
+      }
+      return rooms.get(roomKey);
+    }
+
+    function enterRoom(nextRoomX, nextRoomY) {
+      roomX = nextRoomX;
+      roomY = nextRoomY;
+
+      const room = getRoom();
+      gameContent.style.background = room.background;
+      gameContent.dataset.room = `${roomX},${roomY}`;
+      roomTransitionUntil = performance.now() + 300;
+
+      gameContent.animate(
+        [
+          { opacity: 0.15 },
+          { opacity: 0.15, offset: 0.45 },
+          { opacity: 1 }
+        ],
+        { duration: 220, easing: "steps(3, end)" }
+      );
+    }
+
+    function placePlayerAtCenter() {
+      const contentRect = gameContent.getBoundingClientRect();
+      playerX = (contentRect.width - gamePlayer.offsetWidth) / 2;
+      playerY = (contentRect.height - gamePlayer.offsetHeight) / 2;
+      gamePlayer.style.left = `${playerX}px`;
+      gamePlayer.style.top = `${playerY}px`;
+      gameContent.dataset.room = `${roomX},${roomY}`;
+      gameContent.style.background = getRoom().background;
+    }
+
+    function animatePlayer(time) {
+      const elapsed = previousMovementTime
+        ? Math.min((time - previousMovementTime) / 1000, 0.05)
+        : 0;
+      previousMovementTime = time;
+
+      let horizontal = 0;
+      let vertical = 0;
+      if (
+        pressedMovementKeys.has("ArrowLeft") ||
+        pressedMovementKeys.has("a")
+      ) horizontal -= 1;
+      if (
+        pressedMovementKeys.has("ArrowRight") ||
+        pressedMovementKeys.has("d")
+      ) horizontal += 1;
+      if (
+        pressedMovementKeys.has("ArrowUp") ||
+        pressedMovementKeys.has("w")
+      ) vertical -= 1;
+      if (
+        pressedMovementKeys.has("ArrowDown") ||
+        pressedMovementKeys.has("s")
+      ) vertical += 1;
+
+      if (horizontal !== 0 && vertical !== 0) {
+        horizontal *= Math.SQRT1_2;
+        vertical *= Math.SQRT1_2;
+      }
+
+      const maxX = gameContent.clientWidth - gamePlayer.offsetWidth;
+      const maxY = gameContent.clientHeight - gamePlayer.offsetHeight;
+      playerX = Math.max(0, Math.min(maxX, playerX + horizontal * playerSpeed * elapsed));
+      playerY = Math.max(0, Math.min(maxY, playerY + vertical * playerSpeed * elapsed));
+
+      if (time >= roomTransitionUntil) {
+        if (horizontal < 0 && playerX <= 0) {
+          enterRoom(roomX - 1, roomY);
+          playerX = maxX;
+          playerY = Math.max(0, Math.min(maxY, playerY));
+        } else if (horizontal > 0 && playerX >= maxX) {
+          enterRoom(roomX + 1, roomY);
+          playerX = 0;
+          playerY = Math.max(0, Math.min(maxY, playerY));
+        } else if (vertical < 0 && playerY <= 0) {
+          enterRoom(roomX, roomY - 1);
+          playerY = maxY;
+          playerX = Math.max(0, Math.min(maxX, playerX));
+        } else if (vertical > 0 && playerY >= maxY) {
+          enterRoom(roomX, roomY + 1);
+          playerY = 0;
+          playerX = Math.max(0, Math.min(maxX, playerX));
+        }
+      }
+
+      gamePlayer.style.left = `${playerX}px`;
+      gamePlayer.style.top = `${playerY}px`;
+
+      window.requestAnimationFrame(animatePlayer);
+    }
+
+    document.addEventListener("keydown", (event) => {
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      if (
+        ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "w", "a", "s", "d"].includes(key)
+      ) {
+        event.preventDefault();
+        pressedMovementKeys.add(key);
+      }
+    });
+
+    document.addEventListener("keyup", (event) => {
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      pressedMovementKeys.delete(key);
+    });
+
+    window.addEventListener("blur", () => pressedMovementKeys.clear());
+    window.addEventListener("resize", placePlayerAtCenter);
+
+    placePlayerAtCenter();
+    window.requestAnimationFrame(animatePlayer);
+
+    let returningToPreviousPage = false;
+
+    function returnToPreviousPage() {
+      if (returningToPreviousPage) return;
+
+      returningToPreviousPage = true;
+      escapeButton.classList.add("is-pressed");
+
+      window.setTimeout(() => {
+        if (window.history.length > 1) {
+          window.history.back();
+        } else {
+          window.location.replace("home.html");
+        }
+      }, 140);
+    }
+
+    escapeButton.addEventListener("click", returnToPreviousPage);
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || event.repeat) return;
+
+      event.preventDefault();
+      returnToPreviousPage();
+    });
+  </script>
+</body>
+</html>

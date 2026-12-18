@@ -1,5 +1,5 @@
 
-<!-- Desktop version. The phone layout is maintained in home-mobile.html and home-mobile.css. -->
+<!-- Main version. -->
 
 <!DOCTYPE html>
 <html lang="en">
@@ -9,23 +9,16 @@
 
   <title>† 𝖅𝕺𝕸𝕭𝕴𝕰 † 𝕬𝕽𝕿𝖂𝕺𝕽𝕶𝕾</title>
 
-  <script>
-    const showDesktopVersion = new URLSearchParams(window.location.search).has("desktop");
-    if (!showDesktopVersion && window.matchMedia("(max-aspect-ratio: 1/1)").matches) {
-      window.location.replace("home-mobile.html");
-    }
-  </script>
-
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&amp;family=UnifrakturMaguntia&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="home.css?v=desktop-3">
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&amp;family=Press+Start+2P&amp;family=UnifrakturMaguntia&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="link-context-menu.css">
+  <script src="link-context-menu.js" defer></script>
 </head>
 
 <body>
-  <a class="version-switch" href="home-mobile.html">Mobile version</a>
-
   <aside class="mini-player" aria-label="Аудиоплеер">
     <div class="mini-player-label" aria-hidden="true">
       <p class="mini-player-label-prefix">may contain</p>
@@ -57,29 +50,43 @@
     <div class="side-decor">
       <div class="decor-strip">
         <div class="placeholder"></div>
-        <div class="intro-about">
+        <div class="text-backdrop" aria-hidden="true"></div>
+        <img class="section-one-banner" src="images/banner.png" alt="" aria-hidden="true">
+        <div class="section-one-text-container">
+          <div class="intro-about">
+            <p class="intro-about-copy">all the zombies are dead. the zombie apocalypse never happened. we’re living in it. haven’t you noticed? zombination.</p>
+            <p class="intro-about-copy">hi to you, new skella, in my sanctuary.</p>
+            <p class="intro-about-copy">i always take care of my babies.</p>
+          </div>
+        </div>
+        <div class="section-one-text-container intro-about-title-container">
           <p class="intro-about-title">† 𝖅𝕺𝕸𝕭𝕴𝕰 † 𝕬𝕽𝕿𝖂𝕺𝕽𝕶𝕾</p>
-          <p class="intro-about-copy">all the zombies are dead. the zombie apocalypse never happened. we’re living in it. haven’t you noticed? zombination.</p>
-          <p class="intro-about-copy">hi to you, new skella, in my sanctuary.</p>
-          <p class="intro-about-copy">i always take care of my babies.</p>
         </div>
-        <div class="intro-text">
-          <p>hiii!! this blog is still a work in progress. i haven't really figured out what i want it to look like in the end yet. but i won't lie, working on this shit is genuinely relaxing. i added blinkies and they're SO FUCKING COOL, making them is so much fun.</p>
+        <div class="section-one-text-container">
+          <div class="intro-text">
+            <p>hiii!! this blog is still a work in progress. i haven't really figured out what i want it to look like in the end yet. but i won't lie, working on this shit is genuinely relaxing. i added blinkies and they're SO FUCKING COOL, making them is so much fun.</p>
 
-          <p>and more little details. y'know, i kinda wanna tell you about myself, but honestly, i'm not even spending all my time making music yet, so it's like... yeah. i'll just keep working on the site little by little. first this version, and then another one that feels more like who i am right now. y'know what i mean? anyway. i need time.</p>
+            <p>and more little details. y'know, i kinda wanna tell you about myself, but honestly, i'm not even spending all my time making music yet, so it's like... yeah. i'll just keep working on the site little by little. first this version, and then another one that feels more like who i am right now. y'know what i mean? anyway. i need time.</p>
 
-          <p>BUT FUCK, THESE BLINKIES ARE SO TASTY. i even made them into buttons, so all my socials and contacts are there. you can find me and reach out and shit.</p>
+            <p>BUT FUCK, THESE BLINKIES ARE SO TASTY. i even made them into buttons, so all my socials and contacts are there. you can find me and reach out and shit.</p>
 
-          <p>basically, i'm gonna make you hang around here with me for a while and show you who i am and what my little world looks like as it slowly comes together.</p>
+            <p>basically, i'm gonna make you hang around here with me for a while and show you who i am and what my little world looks like as it slowly comes together.</p>
 
-          <p>but for now, i'd recommend checking out my youtube, since that's where i'm uploading my full tracks, demos and all that stuff right now.</p>
+            <p>but for now, i'd recommend checking out my youtube, since that's where i'm uploading my full tracks, demos and all that stuff right now.</p>
 
-          <p>alright then, you little snack. it was nice talking to you. &lt;3</p>
+            <p>alright then, you little snack. it was nice talking to you. &lt;3</p>
+          </div>
         </div>
-        <section class="plans-block" aria-labelledby="plans-heading">
-          <h2 class="plans-heading" id="plans-heading">So, what are my plans?</h2>
-          <p>Probably, maybe. Sometime next year, I'd at least like to start working on a bigger release. Well… bigger, so to speak. I have some ideas and stuff I've been working on, but we'll see. Basically, I want to make an album, maybe 10–15 tracks, we'll see. And make a game too, and somehow tie the two together. Because, well, I mean… I don't really know yet. I just want to do it, honestly. And that's where I'll try to go all in and put out a concentrated dose of the whole vibe. So yeah, that's pretty much it.</p>
-        </section>
+        <div class="section-one-text-container">
+          <section class="plans-block" aria-labelledby="plans-heading">
+            <h2 class="plans-heading" id="plans-heading">So, what are my plans?</h2>
+            <p>Probably, maybe. Sometime next year, I'd at least like to start working on a bigger release. Well… bigger, so to speak. I have some ideas and stuff I've been working on, but we'll see. Basically, I want to make an album, maybe 10–15 tracks, we'll see. And make a game too, and somehow tie the two together. Because, well, I mean… I don't really know yet. I just want to do it, honestly. And that's where I'll try to go all in and put out a concentrated dose of the whole vibe. So yeah, that's pretty much it.</p>
+          </section>
+        </div>
+        <button type="button" class="section-one-window" aria-label="Open demo">
+          <div class="section-one-window-shade" aria-hidden="true"></div>
+          <span class="section-one-window-label" aria-hidden="true">demo?</span>
+        </button>
         <div class="left-placeholder"></div>
         <div class="right-placeholder"></div>
       </div>
@@ -128,6 +135,17 @@
     </section>
 
     <section class="curved-stars">
+      <a href="where-am-i.html" class="wide-red-star-button" aria-label="where">
+        <img
+          src="images/wide-red-star.svg"
+          width="400"
+          height="200"
+          class="wide-red-star"
+          alt=""
+          aria-hidden="true"
+        >
+        <span class="wide-red-star-label">where</span>
+      </a>
       <svg
         width="200"
         height="200"
@@ -187,182 +205,64 @@
     <div class="section-divider" aria-hidden="true"></div>
   </section>
 
-  <!-- Секция 2: черный фон и блинки -->
-  <section class="section-two" aria-label="Секция 2">
+  <!-- Секция 2: изображения -->
+  <section class="section-two image-gallery-section" aria-label="Секция 2">
+    <div class="image-gallery-row">
+      <img src="images/lowpoly_img (4).jpeg" alt="Low-poly artwork 1" loading="lazy">
+      <img src="images/lowpoly_img (1).jpeg" alt="Low-poly artwork 2" loading="lazy">
+      <img src="images/lowpoly_img (2).jpeg" alt="Low-poly artwork 3" loading="lazy">
+      <img src="images/lowpoly_img (1).png" alt="Low-poly artwork 4" loading="lazy">
+      <img src="images/lowpoly_img (3).jpeg" alt="Low-poly artwork 5" loading="lazy">
+    </div>
+  </section>
+
+  <!-- Секция 3: черный фон и блинки -->
+  <section class="section-three" aria-label="Секция 3">
     <div class="bottom-image">
+      <section class="socials-paragraph" aria-labelledby="socials-heading">
+        <h2 class="socials-heading" id="socials-heading">socials</h2>
+        <div class="blinkie-row socials-row">
+          <a href="https://www.youtube.com/@zonbinoyoni" class="image-button">
+            <img src="images/blinkies_tube_idle.png" alt="YouTube" width="100" height="31" loading="eager">
+            <img src="images/blinkies_tube_hover.png" class="hover-image" alt="" width="100" height="31" loading="eager">
+          </a>
 
-      <img
-        src="images/blinkies_hosted_by.png"
-        alt=""
-        width="100"
-        height="31"
-        loading="eager"
-      >
+          <a href="https://soundcloud.com/zonbinoyoni" class="image-button">
+            <img src="images/blinkies_cloud_idle.png" alt="SoundCloud" width="100" height="31" loading="eager">
+            <img src="images/blinkies_cloud_hover.png" class="hover-image" alt="" width="100" height="31" loading="eager">
+          </a>
 
-      <a href="https://www.youtube.com/@zonbinoyoni" class="image-button">
-        <img
-          src="images/blinkies_tube_idle.png"
-          alt="YouTube"
-          width="100"
-          height="31"
-          loading="eager"
-        >
-        <img
-          src="images/blinkies_tube_hover.png"
-          class="hover-image"
-          alt=""
-          width="100"
-          height="31"
-          loading="eager"
-        >
-      </a>
+          <a href="https://open.spotify.com/artist/4woAUMBTSnF4hrTcTjnWjm?si=3_SQQHvsR6CKg36ugY3suQ&amp;nd=1&amp;dlsi=2b06d84bda914b7a" class="image-button">
+            <img src="images/blinkies_spotify_idle.png" alt="Spotify" width="100" height="31" loading="eager">
+            <img src="images/blinkies_spotify_hover.png" class="hover-image" alt="" width="100" height="31" loading="eager">
+          </a>
 
-      <img
-        src="images/blinkies01.gif"
-        alt="Decorative image"
-        width="88"
-        height="31"
-        loading="eager"
-      >
+          <a href="https://www.tiktok.com/@zonbinoyoni?_t=ZN-8wiQUP4AcHG&amp;_r=1" class="image-button">
+            <img src="images/blinkies_tiktok_idle.png" alt="TikTok" width="100" height="31" loading="eager">
+            <img src="images/blinkies_tiktok_hover.png" class="hover-image" alt="" width="100" height="31" loading="eager">
+          </a>
 
-      <img
-        src="images/blinkies02.gif"
-        alt="Decorative image"
-        width="88"
-        height="31"
-        loading="eager"
-      >
+          <a href="https://t.me/biyoondo" class="image-button">
+            <img src="images/blinkies_telegram_idle.png" alt="Telegram" width="100" height="31" loading="eager">
+            <img src="images/blinkies_telegram_hover.png" class="hover-image" alt="" width="100" height="31" loading="eager">
+          </a>
+        </div>
+      </section>
 
-      <a href="https://soundcloud.com/zonbinoyoni" class="image-button">
-        <img
-          src="images/blinkies_cloud_idle.png"
-          alt="SoundCloud"
-          width="100"
-          height="31"
-          loading="eager"
-        >
-        <img
-          src="images/blinkies_cloud_hover.png"
-          class="hover-image"
-          alt=""
-          width="100"
-          height="31"
-          loading="eager"
-        >
-      </a>
-
-      <img
-        src="images/blinkies01.png"
-        alt=""
-        width="100"
-        height="31"
-        loading="eager"
-      >
-
-      <a href="https://open.spotify.com/artist/4woAUMBTSnF4hrTcTjnWjm?si=3_SQQHvsR6CKg36ugY3suQ&amp;nd=1&amp;dlsi=2b06d84bda914b7a" class="image-button">
-        <img
-          src="images/blinkies_spotify_idle.png"
-          alt="Spotify"
-          width="100"
-          height="31"
-          loading="eager"
-        >
-        <img
-          src="images/blinkies_spotify_hover.png"
-          class="hover-image"
-          alt=""
-          width="100"
-          height="31"
-          loading="eager"
-        >
-      </a>
-
-      <img
-        src="images/blinkies02.png"
-        alt=""
-        width="100"
-        height="31"
-        loading="eager"
-      >
-
-      <a href="https://www.tiktok.com/@zonbinoyoni?_t=ZN-8wiQUP4AcHG&amp;_r=1" class="image-button">
-        <img
-          src="images/blinkies_tiktok_idle.png"
-          alt="Spotify"
-          width="100"
-          height="31"
-          loading="eager"
-        >
-        <img
-          src="images/blinkies_tiktok_hover.png"
-          class="hover-image"
-          alt=""
-          width="100"
-          height="31"
-          loading="eager"
-        >
-      </a>
-
-      <img
-        src="images/blinkies03.png"
-        alt=""
-        width="100"
-        height="31"
-        loading="eager"
-      >
-
-      <a href="https://t.me/biyoondo" class="image-button">
-        <img
-          src="images/blinkies_telegram_idle.png"
-          alt="Spotify"
-          width="100"
-          height="31"
-          loading="eager"
-        >
-        <img
-          src="images/blinkies_telegram_hover.png"
-          class="hover-image"
-          alt=""
-          width="100"
-          height="31"
-          loading="eager"
-        >
-      </a>
-
-      <img
-        src="images/blinkies04.png"
-        alt=""
-        width="100"
-        height="31"
-        loading="eager"
-      >
-
-      <img
-        src="images/blinkies05.png"
-        alt=""
-        width="100"
-        height="31"
-        loading="eager"
-      >
-
-      <a href="https://biyoondo.github.io/biyoondo" class="image-button">
-        <img
-          src="images/blinkies_oldsite_idle.png"
-          alt="Spotify"
-          width="100"
-          height="31"
-          loading="eager"
-        >
-        <img
-          src="images/blinkies_oldsite_hover.png"
-          class="hover-image"
-          alt=""
-          width="100"
-          height="31"
-          loading="eager"
-        >
-      </a>
-
+      <div class="blinkie-row extra-blinkies-row">
+        <img src="images/blinkies_hosted_by.png" alt="" width="100" height="31" loading="eager">
+        <img src="images/blinkies01.gif" alt="Decorative image" width="88" height="31" loading="eager">
+        <img src="images/blinkies02.gif" alt="Decorative image" width="88" height="31" loading="eager">
+        <img src="images/blinkies01.png" alt="" width="100" height="31" loading="eager">
+        <img src="images/blinkies02.png" alt="" width="100" height="31" loading="eager">
+        <img src="images/blinkies03.png" alt="" width="100" height="31" loading="eager">
+        <img src="images/blinkies04.png" alt="" width="100" height="31" loading="eager">
+        <img src="images/blinkies05.png" alt="" width="100" height="31" loading="eager">
+        <a href="https://biyoondo.github.io/biyoondo" class="image-button">
+          <img src="images/blinkies_oldsite_idle.png" alt="Old website" width="100" height="31" loading="eager">
+          <img src="images/blinkies_oldsite_hover.png" class="hover-image" alt="" width="100" height="31" loading="eager">
+        </a>
+      </div>
     </div>
   </section>
 
@@ -385,15 +285,13 @@
 
 
   <!-- <div style="height: 60px; width: 100%;"></div> -->
-  <script src="home.js?v=sections-1"></script>
-
+  <div class="swimmies" aria-hidden="true"></div>
+  <img
+    class="blood-drog"
+    src="images/blood_drop/0%20(1).png"
+    alt=""
+    aria-hidden="true"
+  >
+  <script src="home.js"></script>
 </body>
 </html>
-
-
-
-<!-- некоторые полезные сслыки и прочая херь, пока что останется тут
-представь что ты попал в мой хаос, это слегка интимно даже, хм...
-https://www.remove.bg/ сайт чтоб убирать фон. реально хороший
-https://nightmachines.tv/downloads/Bytebeats_Beginners_Guide_TTNM_v1-5.pdf типа ультимативный гайд по байтбит в котором у меня самого
-нет сил разобраться. но я обязательно это сделаю -->
