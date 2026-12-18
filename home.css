@@ -326,10 +326,13 @@ input[type="range"]:hover,
 
 .section-one-text-container {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   z-index: 1;
   width: min(620px, calc(100% - 40px));
   margin: 0 auto;
-  padding: 0 12px;
+  padding: 8vh 12px;
   border: 1px solid rgba(255, 255, 255, 0.75);
   box-sizing: border-box;
 }
@@ -372,11 +375,13 @@ input[type="range"]:hover,
 
 .intro-text {
   font-family: "Mountains of Christmas", cursive;
+  padding-top: 0;
   text-align: center;
 }
 
 .plans-block {
   font-family: "Mountains of Christmas", cursive;
+  padding-top: 0;
   text-align: center;
 }
 
@@ -1132,6 +1137,39 @@ html::-webkit-scrollbar {
   font: 30px/1.2 "Mountains of Christmas", cursive;
   text-align: center;
   text-transform: lowercase;
+}
+
+.contact-form-layer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding: 6px;
+  border: 1px solid rgba(125, 16, 36, 0.85);
+  background: rgba(5, 4, 6, 0.9);
+  box-shadow: 0 0 12px rgba(153, 0, 33, 0.45);
+}
+
+.contact-form-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid #7d1024;
+  background: #080608;
+  color: #f2e7e9;
+  font: 12px/1.2 monospace;
+  text-shadow: none;
+}
+
+.contact-form-button:hover,
+.contact-form-button:focus-visible {
+  background: #7d1024;
+  color: #fff;
+  outline: 1px solid #fff;
+  outline-offset: 2px;
+  text-shadow: none;
 }
 
 .blinkie-row {

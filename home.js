@@ -535,29 +535,16 @@ function initializeSwimmies() {
       : 0;
     previousTime = time;
 
-    const maxX = Math.max(0, window.innerWidth);
-    const maxY = Math.max(0, window.innerHeight);
-
     swimmies.forEach((swimmie) => {
       swimmie.x += swimmie.vx * delta;
       swimmie.y += swimmie.vy * delta;
+      bounceSwimmieOffScreen(swimmie);
+    });
 
-      if (swimmie.x < 0 || swimmie.x + swimmie.size > maxX) {
-        swimmie.x = Math.min(
-          Math.max(swimmie.x, 0),
-          maxX - swimmie.size
-        );
-        swimmie.vx *= -1;
-      }
+    resolveSwimmieCollisions(swimmies);
 
-      if (swimmie.y < 0 || swimmie.y + swimmie.size > maxY) {
-        swimmie.y = Math.min(
-          Math.max(swimmie.y, 0),
-          maxY - swimmie.size
-        );
-        swimmie.vy *= -1;
-      }
-
+    swimmies.forEach((swimmie) => {
+      bounceSwimmieOffScreen(swimmie);
       swimmie.element.style.transform =
         `translate3d(${swimmie.x}px, ${swimmie.y}px, 0)`;
     });
@@ -566,6 +553,59 @@ function initializeSwimmies() {
   }
 
   requestAnimationFrame(animateSwimmies);
+}
+
+function bounceSwimmieOffScreen(swimmie) {
+  const maxX = Math.max(0, window.innerWidth - swimmie.size);
+  const maxY = Math.max(0, window.innerHeight - swimmie.size);
+
+  if (swimmie.x < 0 || swimmie.x > maxX) {
+    swimmie.x = Math.min(Math.max(swimmie.x, 0), maxX);
+    swimmie.vx *= -1;
+  }
+
+  if (swimmie.y < 0 || swimmie.y > maxY) {
+    swimmie.y = Math.min(Math.max(swimmie.y, 0), maxY);
+    swimmie.vy *= -1;
+  }
+}
+
+function resolveSwimmieCollisions(swimmies) {
+  for (let firstIndex = 0; firstIndex < swimmies.length; firstIndex += 1) {
+    for (let secondIndex = firstIndex + 1; secondIndex < swimmies.length; secondIndex += 1) {
+      const first = swimmies[firstIndex];
+      const second = swimmies[secondIndex];
+      const dx = second.x + second.size / 2 - (first.x + first.size / 2);
+      const dy = second.y + second.size / 2 - (first.y + first.size / 2);
+      const minDistance = (first.size + second.size) / 2;
+      const distance = Math.hypot(dx, dy);
+
+      if (distance >= minDistance) continue;
+
+      const normalX = distance > 0 ? dx / distance : 1;
+      const normalY = distance > 0 ? dy / distance : 0;
+      const overlap = minDistance - distance;
+      const firstInverseMass = 1 / (first.size * first.size);
+      const secondInverseMass = 1 / (second.size * second.size);
+      const inverseMassSum = firstInverseMass + secondInverseMass;
+
+      first.x -= normalX * overlap * firstInverseMass / inverseMassSum;
+      first.y -= normalY * overlap * firstInverseMass / inverseMassSum;
+      second.x += normalX * overlap * secondInverseMass / inverseMassSum;
+      second.y += normalY * overlap * secondInverseMass / inverseMassSum;
+
+      const relativeVelocity =
+        (second.vx - first.vx) * normalX +
+        (second.vy - first.vy) * normalY;
+      if (relativeVelocity >= 0) continue;
+
+      const impulse = -2 * relativeVelocity / inverseMassSum;
+      first.vx -= impulse * firstInverseMass * normalX;
+      first.vy -= impulse * firstInverseMass * normalY;
+      second.vx += impulse * secondInverseMass * normalX;
+      second.vy += impulse * secondInverseMass * normalY;
+    }
+  }
 }
 
 function initializeCursorTrail() {
