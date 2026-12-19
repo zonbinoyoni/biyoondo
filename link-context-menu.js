@@ -87,6 +87,22 @@ document.addEventListener("contextmenu", (event) => {
 
 document.addEventListener("click", (event) => {
   if (!linkContextMenu.contains(event.target)) hideLinkContextMenu();
+
+  if (
+    !window.matchMedia("(max-width: 768px)").matches ||
+    !(event.target instanceof Element)
+  ) {
+    return;
+  }
+
+  const interactiveTarget = event.target.closest(
+    "a[href], button, input, select, textarea, label, summary, " +
+    "[role='button'], [role='link'], [contenteditable]:not([contenteditable='false']), " +
+    ".custom-slider .slider-handle, .mini-player, .link-context-menu"
+  );
+  if (interactiveTarget) return;
+
+  playRightClickBloodDrop(event.clientX, event.clientY);
 });
 
 document.addEventListener("keydown", (event) => {

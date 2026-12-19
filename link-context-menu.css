@@ -46,3 +46,9 @@
 .right-click-blood-drop[hidden] {
   display: none;
 }
+
+@media (max-width: 768px) {
+  .right-click-blood-drop {
+    height: 100dvh;
+  }
+}

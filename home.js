@@ -268,6 +268,22 @@ function updateSectionOneHeight() {
   section.style.minHeight = `${sectionHeight}px`;
 }
 
+function updateMobileRingPosition() {
+  const section = document.querySelector(".section-one");
+  const title = document.querySelector(".intro-about-title-container");
+  const screen = document.querySelector(".screen-1");
+  if (!section || !title || !screen) return;
+
+  if (!window.matchMedia("(max-width: 768px)").matches) {
+    screen.style.removeProperty("top");
+    return;
+  }
+
+  const sectionTop = section.getBoundingClientRect().top;
+  const titleTop = title.getBoundingClientRect().top;
+  screen.style.top = `${titleTop - sectionTop}px`;
+}
+
 function updateSectionTwoVisibility() {
   const section = document.querySelector(".section-two");
   if (!section) return;
@@ -468,6 +484,7 @@ initializeTextBackdrop();
 
 function refreshPageLayout() {
   updateSectionOneHeight();
+  updateMobileRingPosition();
   updateLeftPlaceholder();
   updateStars();
   updateSectionTwoVisibility();
@@ -502,13 +519,21 @@ function initializeSwimmies() {
   const layer = document.querySelector(".swimmies");
   if (!layer) return;
 
-  const swimmieSettings = [
-    { src: "images/swimmie_1.png", size: 50 },
-    { src: "images/swimmie_2.png", size: 64 }
-  ];
+  const isMobile = window.matchMedia("(max-width: 768px)").matches;
+  const swimmieSettings = isMobile
+    ? [
+        { src: "images/swimmie_1.png", size: 34 },
+        { src: "images/swimmie_2.png", size: 42 }
+      ]
+    : [
+        { src: "images/swimmie_1.png", size: 50 },
+        { src: "images/swimmie_2.png", size: 64 }
+      ];
   const swimmies = swimmieSettings.map(({ src, size }) => {
     const element = document.createElement("img");
-    const speed = 20 + Math.random() * 30;
+    const speed = isMobile
+      ? 14 + Math.random() * 16
+      : 20 + Math.random() * 30;
     const angle = Math.random() * Math.PI * 2;
 
     element.className = "swimmie";
